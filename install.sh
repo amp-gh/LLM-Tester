@@ -114,14 +114,16 @@ do_uninstall() {
 
 find_compatible_python() {
   local candidate ver major minor
-  for candidate in python3.12 python3.13 python3.11 python3 python; do
+  for candidate in python3 python python3.14 python3.13 python3.12 python3.11; do
     if command -v "${candidate}" >/dev/null 2>&1; then
       ver="$("${candidate}" -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")' 2>/dev/null || true)"
       major="${ver%%.*}"
       minor="${ver#*.}"
-      if [[ "${major}" == "3" && "${minor}" -ge 11 && "${minor}" -le 13 ]]; then
-        echo "${candidate}"
-        return 0
+      if [[ "${major}" =~ ^[0-9]+$ && "${minor}" =~ ^[0-9]+$ ]]; then
+        if [[ "${major}" -gt 3 || ( "${major}" -eq 3 && "${minor}" -ge 11 ) ]]; then
+          echo "${candidate}"
+          return 0
+        fi
       fi
     fi
   done
@@ -145,7 +147,7 @@ ensure_system_deps() {
     command -v git >/dev/null 2>&1 || missing+=("git")
     command -v curl >/dev/null 2>&1 || missing+=("curl")
     if ! find_compatible_python >/dev/null 2>&1; then
-      missing+=("python3 (>=3.11,<3.14)")
+      missing+=("python3 (>=3.11)")
     fi
     if [[ ${#missing[@]} -gt 0 ]]; then
       echo "Missing required dependencies: ${missing[*]}" >&2
@@ -156,7 +158,7 @@ ensure_system_deps() {
 
   PYTHON_BIN="$(find_compatible_python || true)"
   if [[ -z "${PYTHON_BIN}" ]]; then
-    echo "Error: Python >=3.11,<3.14 is required by NVIDIA AIPerf." >&2
+    echo "Error: Python >=3.11 is required." >&2
     exit 1
   fi
 }
@@ -256,15 +258,15 @@ install_python_env() {
 
   # Best-effort optional speed accelerators; Termux compat shims cover any missing wheel
   for pkg in "orjson>=3.10" "tiktoken>=0.7" "msgspec>=0.19,<1" "psutil>=6.0" "numpy>=1.26"; do
-    "${pip_bin}" install "${pkg}" >/dev/null 2>&1 || echo "Optional accelerator skipped (${pkg}) — Termux compatibility adapter will handle it."
+    "${pip_bin}" install --only-binary=:all: "${pkg}" >/dev/null 2>&1 || echo "Optional accelerator skipped (${pkg}) — Termux compatibility adapter will handle it."
   done
   if [[ "${OS_KIND}" == "linux" || "${OS_KIND}" == "wsl" || "${OS_KIND}" == "macos" ]]; then
-    "${pip_bin}" install "uvloop>=0.21" >/dev/null 2>&1 || true
+    "${pip_bin}" install --only-binary=:all: "uvloop>=0.21" >/dev/null 2>&1 || true
   fi
 
   echo "Installing NVIDIA AIPerf core engine (--no-deps)..."
-  "${pip_bin}" install --no-deps --no-build-isolation -e "${repo_dir}/upstream/aiperf" 2>/dev/null || \
-    "${pip_bin}" install --no-deps -e "${repo_dir}/upstream/aiperf"
+  "${pip_bin}" install --no-deps --ignore-requires-python --no-build-isolation -e "${repo_dir}/upstream/aiperf" 2>/dev/null || \
+    "${pip_bin}" install --no-deps --ignore-requires-python -e "${repo_dir}/upstream/aiperf"
 
   echo "Installing Gateway Bench Ultra..."
   "${pip_bin}" install --no-deps --no-build-isolation -e "${repo_dir}" 2>/dev/null || \

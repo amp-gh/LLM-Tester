@@ -350,6 +350,7 @@ def _make_numpy_shim() -> tuple[types.ModuleType, types.ModuleType]:
     np_mod.empty = lambda n, dtype=None: _MiniArray([0] * int(n))  # type: ignore[attr-defined]
     np_mod.full = lambda n, val, dtype=None: _MiniArray([val] * int(n))  # type: ignore[attr-defined]
     np_mod.isnan = lambda x: math.isnan(x) if isinstance(x, (int, float)) else [math.isnan(v) for v in x]  # type: ignore[attr-defined]
+    np_mod.isscalar = lambda x: isinstance(x, (int, float, complex, bool, str, bytes))  # type: ignore[attr-defined]
     np_mod.isclose = lambda a, b, rtol=1e-5, atol=1e-8: abs(a - b) <= (atol + rtol * abs(b))  # type: ignore[attr-defined]
     np_mod.sqrt = math.sqrt  # type: ignore[attr-defined]
     np_mod.iinfo = lambda dt: types.SimpleNamespace(min=0, max=2**31 - 1)  # type: ignore[attr-defined]

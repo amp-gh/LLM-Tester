@@ -41,6 +41,6 @@ cat "${REF_FILE}"
 
 if [[ -x "${ROOT_DIR}/.venv/bin/python" ]]; then
   echo "Re-installing upstream aiperf (--no-deps) and running tests..."
-  "${ROOT_DIR}/.venv/bin/pip" install --no-deps -e "${UPSTREAM_DIR}"
+  "${ROOT_DIR}/.venv/bin/pip" install --no-deps --ignore-requires-python -e "${UPSTREAM_DIR}"
   "${ROOT_DIR}/.venv/bin/python" -m pytest "${ROOT_DIR}/tests" -q
 fi
