@@ -1,0 +1,3 @@
+[submodule "upstream/aiperf"]
+	path = upstream/aiperf
+	url = https://github.com/ai-dynamo/aiperf.git

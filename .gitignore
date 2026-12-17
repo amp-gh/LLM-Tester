@@ -1,0 +1,47 @@
+# Handoff & local continuity state (do not publish)
+HANDOFF.md
+.handoff/
+
+# Secrets, keys, and local credentials
+.env
+.env.*
+*.key
+*.pem
+*secret*
+*api_key*
+.gateway-bench-ultra/
+
+# Runtime outputs, benchmarks, logs, and reports
+runs/
+reports/
+artifacts/
+*.log
+state.json
+report.json
+
+# Python environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*.tmp
+*.bak
